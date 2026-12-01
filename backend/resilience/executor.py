@@ -12,7 +12,6 @@ class ResilienceExecutor:
     async def execute(
         self,
         dependency: str,
-        operation_name: str,
         operation: Callable[[], Awaitable[T]],
         *args: P.args,
         **kwargs: P.kwargs

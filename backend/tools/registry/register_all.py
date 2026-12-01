@@ -1,10 +1,10 @@
-from backend.tools.customer_tools import lookup_customer, get_customer_tier
-from backend.tools.order_tools import get_order, get_orders_by_customer, cancel_order
-from backend.tools.refund_tools import initiate_refund, check_refund_status
-from backend.tools.shipment_tools import track_shipment, get_shipment_by_order
-from backend.tools.ticket_tools import create_ticket, escalate_ticket
-from backend.tools.notification_tools import send_notification
-from backend.tools.knowledge_base_tools import search_knowledge_base
+from backend.tools.customer_tool import lookup_customer, get_customer_tier
+from backend.tools.order_tool import get_order, get_orders_by_customer, cancel_order
+from backend.tools.refund_tool import initiate_refund, check_refund_status
+from backend.tools.shipment_tool import lookup_shipment
+from backend.tools.ticket_tool import create_ticket, escalate_ticket
+from backend.tools.notification_tool import send_notification
+from backend.tools.knowledge_base_tool import search_knowledge_base
 from backend.tools.payment_tool import get_payment
 
 from backend.tools.registry.registry import tool_registry
@@ -101,21 +101,11 @@ def register_all_tools():
 
     # --- Shipment tools ---
     tool_registry.register(
-        "track_shipment",
-        track_shipment,
+        "lookup_shipment",
+        lookup_shipment,
         "Track a shipment by tracking ID",
         ToolPermission(
             allowed_agents=["shipping_agent"],
-            rate_limit=100,
-        ),
-        category="shipment",
-    )
-    tool_registry.register(
-        "get_shipment_by_order",
-        get_shipment_by_order,
-        "Get shipment info for an order",
-        ToolPermission(
-            allowed_agents=["shipping_agent", "order_agent"],
             rate_limit=100,
         ),
         category="shipment",

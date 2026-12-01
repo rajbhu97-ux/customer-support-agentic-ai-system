@@ -54,10 +54,10 @@ gemini_policy = DependencyResiliencePolicy(
 
 
 policies = {
-    "order_api": order_policy,
-    "refund_api": refund_policy,
-    "shipping_api": shipping_policy,
-    "gemini_ai": gemini_policy
+    "order_tools": order_policy,
+    "refund_tools": refund_policy,
+    "shipping_tools": shipping_policy,
+    "gemini_llm": gemini_policy
 }
 
 resilience_executor = ResilienceExecutor(
