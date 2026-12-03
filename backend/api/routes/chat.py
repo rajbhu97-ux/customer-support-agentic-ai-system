@@ -3,8 +3,12 @@ import uuid
 from fastapi import APIRouter, Depends
 from backend.api.models.model import ChatRequest, ChatResponse
 from backend.middleware.auth import get_current_user
-from backend.middleware.authorization import require_customer, require_agent, require_admin
-
+from backend.middleware.authorization import (
+    require_customer,
+    require_agent,
+    require_admin,
+)
+from backend.graph.graph import app_graph
 
 router = APIRouter()
 
