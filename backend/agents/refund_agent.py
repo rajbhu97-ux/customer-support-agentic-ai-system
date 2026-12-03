@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 AGENT_ID = "refund_agent"
 REFUND_PROMPT_PATH = (
-    Path(__file__).parent.parent.parent / "config/prompts/order_agent.txt"
+    Path(__file__).parent.parent.parent / "config/prompts/refund_agent.txt"
 )
 
 
@@ -56,7 +56,7 @@ async def run_refund_agent(state: State) -> dict:
 
     for step in range(max_steps):
         response = await resilience_executor.execute(
-            "google_llm", agent_llm.ainvoke, messages
+            "gemini_llm", agent_llm.ainvoke, messages
         )
         messages.append(response)
 
@@ -77,13 +77,13 @@ async def run_refund_agent(state: State) -> dict:
                 )
                 return {
                     "status": "escalated",
-                    "actions_taken": actions_taken,
+                    "actions_taken": action_taken,
                     "resolution_summary": f"Action '{tool_name}' requires human approval",
                     "data_for_response": {},
                     "escalation_reason": f"Tool '{tool_name}' requires human approval",
                 }
             tool_result = await resilience_executor.execute(
-                dependency="order_tools", operation=tool_fun, args=(tool_input,)
+                "refund_tools", tool_fun, tool_input
             )
             action_taken.append({"tool": tool_name, "result": str(tool_result)})
             messages.append(
@@ -98,7 +98,7 @@ async def run_refund_agent(state: State) -> dict:
 
     return {
         "status": parsed.get("status", "resolved"),
-        "actions_taken": actions_taken or parsed.get("actions_taken", []),
+        "actions_taken": action_taken or parsed.get("action_taken", []),
         "resolution_summary": parsed.get("resolution_summary", ""),
         "data_for_response": parsed.get("data_for_response", {}),
         "escalation_reason": parsed.get("escalation_reason"),

@@ -1,3 +1,4 @@
+import json
 import logging
 from pathlib import Path
 from backend.models.agent_state import State
@@ -15,7 +16,7 @@ def load_prompt() -> str:
     return INTENT_PROMPT_PATH.read_text()
 
 
-def run_intent_agent(state: State) -> dict:
+async def run_intent_agent(state: State) -> dict:
     user_message = state.get("user_message") or state.get("raw_user_message")
     history = state.get("conversation_history", [])
     prompt = load_prompt()
@@ -24,12 +25,12 @@ def run_intent_agent(state: State) -> dict:
     messages = (
         [SystemMessage(content=prompt)] + history + [HumanMessage(content=user_message)]
     )
-    response = await resilience_executor.execute("gemini_llm", llm.invoke, messages)
+    response = await resilience_executor.execute("gemini_llm", llm.ainvoke, messages)
 
     raw = response.content.strip()
 
     try:
-        result = json.loads(raw)
+        parsed = json.loads(raw)
     except json.JSONDecodeError:
         logger.error(f"Intent agent returned invalid JSON: {raw}")
         raise ValueError(f"Intent agent returned invalid JSON: {raw}")

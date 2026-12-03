@@ -61,7 +61,7 @@ async def run_response_generator(state: State) -> dict:
     )
 
     response = await resilience_executor.execute(
-        "gemini_ai",
+        "gemini_llm",
         llm.ainvoke,
         messages,
     )

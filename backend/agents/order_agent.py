@@ -17,7 +17,7 @@ def load_prompt() -> str:
     return ORDER_PROMPT_PATH.read_text()
 
 
-def build_context(state: State) -> dict:
+def build_context(state: State) -> str:
     return json.dumps(
         {
             "customer_message": state.get("user_message")
@@ -54,7 +54,7 @@ async def run_order_agent(state: State) -> dict:
 
     for step in range(max_steps):
         response = await resilience_executor.execute(
-            "google_llm", agent_llm.ainvoke, messages
+            "gemini_llm", agent_llm.ainvoke, messages
         )
         messages.append(response)
 
@@ -75,13 +75,13 @@ async def run_order_agent(state: State) -> dict:
                 )
                 return {
                     "status": "escalated",
-                    "actions_taken": actions_taken,
+                    "actions_taken": action_taken,
                     "resolution_summary": f"Action '{tool_name}' requires human approval",
                     "data_for_response": {},
                     "escalation_reason": f"Tool '{tool_name}' requires human approval",
                 }
             tool_result = await resilience_executor.execute(
-                dependency="order_tools", operation=tool_fun, args=(tool_input,)
+                "order_tools", tool_fun, tool_input
             )
             action_taken.append({"tool": tool_name, "result": str(tool_result)})
             messages.append(
@@ -96,7 +96,7 @@ async def run_order_agent(state: State) -> dict:
 
     return {
         "status": parsed.get("status", "resolved"),
-        "actions_taken": actions_taken or parsed.get("actions_taken", []),
+        "actions_taken": action_taken or parsed.get("action_taken", []),
         "resolution_summary": parsed.get("resolution_summary", ""),
         "data_for_response": parsed.get("data_for_response", {}),
         "escalation_reason": parsed.get("escalation_reason"),

@@ -4,7 +4,7 @@ from backend.graph.nodes.input_validation_node import input_validation_node
 from backend.graph.nodes.intent_agent_node import intent_agent_node
 from backend.graph.nodes.order_agent_node import order_agent_node
 from backend.graph.nodes.refund_agent_node import refund_agent_node
-from backend.graph.nodes.terminal_nodes import rejection_node, human_review_node
+from backend.graph.nodes.terminal_nodes import rejection_node, human_review_node, error_handler_node
 from backend.graph.nodes.response_generator_agent_node import (
     response_generator_agent_node,
 )
@@ -34,6 +34,7 @@ def build_graph():
 
     graph.add_node("human_approval", human_review_node)
     graph.add_node("rejection", rejection_node)
+    graph.add_node("error_handler", error_handler_node)
 
     graph.add_edge(START, "input_validation")
 
@@ -91,7 +92,7 @@ def build_graph():
         {
             "continue": "response_generator",
             "error": "error_handler",
-            "human_review": "human_review",
+            "human_review": "human_approval",
             "retry": "error_handler",
             "fallback": END,
         },
@@ -103,7 +104,7 @@ def build_graph():
         {
             "continue": "validate_response",
             "error": "error_handler",
-            "human_review": "human_review",
+            "human_review": "human_approval",
             "retry": "response_generator",
             "fallback": END,
         },
@@ -115,7 +116,7 @@ def build_graph():
         {
             "continue": END,
             "error": "error_handler",
-            "human_review": "human_review",
+            "human_review": "human_approval",
             "retry": "response_generator",
             "fallback": END,
         },
@@ -126,12 +127,12 @@ def build_graph():
         route_error_handler,
         {
             "reject": "rejection",
-            "human_review": "human_review",
+            "human_review": "human_approval",
         },
     )
 
     graph.add_edge("rejection", END)
-    graph.add_edge("human_review", END)
+    graph.add_edge("human_approval", END)
 
     return graph
 
