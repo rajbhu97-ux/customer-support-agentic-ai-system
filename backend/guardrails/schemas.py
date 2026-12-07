@@ -1,5 +1,5 @@
 from typing import Literal
-from pydantic import BaseModel, Field, field_validator, ConfigDictreview
+from pydantic import BaseModel, Field, field_validator, ConfigDict
 
 
 class EntitiesModel(BaseModel):

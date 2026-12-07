@@ -37,7 +37,7 @@ class ValidationReport:
 
     def count_by_severity(self):
         return {
-          severity.value: len([issue for issue in self.issues if issue.severity.value == severity.value]) for severity in ValidationSeverity
+          severity.value: len([issue for issue in self.issues if issue.severity == severity.value]) for severity in ValidationSeverity
         }
 
 
@@ -78,7 +78,7 @@ class ValidationReport:
                     "code": issue.code,
                     "message": issue.message,
                     "stage": issue.stage,
-                    "severity": issue.severity.value
+                    "severity": issue.severity
                 }
                 for issue in self.issues
             ],

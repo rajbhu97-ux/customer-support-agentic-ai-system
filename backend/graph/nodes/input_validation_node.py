@@ -1,6 +1,7 @@
 from backend.models.agent_state import State
-from backend.guardrails.report.validation_report import ValidationReport
+from backend.guardrails.report import ValidationReport
 from backend.guardrails.input.decision import get_input_decision
+from backend.guardrails.input.validator import validate_input
 from backend.models.enums import InputDecision
 from backend.guardrails.input.sanitizer import normalize_input, mask_sensitive_input
 
